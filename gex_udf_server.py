@@ -54,6 +54,7 @@ SLOT_MAP = {
     "GEX_RATIO":          0,   # NQ/ES ratio
     "GEX_FLIP_0DTE":      1,   # 0DTE gamma flip (ETF)
     "GEX_FLIP_FULL":      2,   # Full chain gamma flip (ETF)
+    "GEX_FLIP_WEEKLY":    84,  # Weekly gamma flip (ETF) — slot 84 in pipe string
     # 0DTE net GEX top 5 — strike only (slots 3/6/9/12/15)
     "GEX_NET0_S1":        3,
     "GEX_NET0_S2":        6,
@@ -87,6 +88,11 @@ SLOT_MAP = {
     "GEX_STRADDLE_HI":    104, # 0DTE straddle high (ETF)
     "GEX_STRADDLE_LO":    105, # 0DTE straddle low  (ETF)
     "GEX_MAX_GAMMA_0DTE": 106, # Max gamma strike 0DTE
+    "GEX_MAX_GAMMA_W":    129, # Max gamma strike Weekly
+    "GEX_CW2_0DTE":       24,  # SS CW2 0DTE
+    "GEX_PS2_0DTE":       30,  # SS PS2 0DTE
+    "GEX_CW1_FULL":       66,  # SS CW1 Full
+    "GEX_PS1_FULL":       72,  # SS PS1 Full
     "GEX_CHARM_CLIFF":    128, # Charm cliff 0DTE at open
     "GEX_MP_0DTE":        131, # Max pain 0DTE
     "GEX_CHOP_0DTE_HI":   132, # Chop zone 0DTE high
