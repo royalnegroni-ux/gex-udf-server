@@ -130,13 +130,30 @@ def get_value(instrument: str, symbol: str) -> Optional[float]:
 # ─── FastAPI app ──────────────────────────────────────────────────────────────
 app = FastAPI(title="GEX UDF Server")
 
-# TradingView requires CORS from chart.tradingview.com
+# Standard CORS for TradingView
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # TradingView doesn't send a predictable origin
+    allow_origins=["*"],
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
+    allow_credentials=False,
 )
+
+# Extra middleware: sets Access-Control-Allow-Origin: * for Origin: null
+# (browsers send null as origin for file:// local HTML tools — not matched by "*")
+from starlette.middleware.base import BaseHTTPMiddleware
+
+class NullOriginMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request, call_next):
+        origin = request.headers.get("origin", "")
+        response = await call_next(request)
+        if origin == "null" or origin == "":
+            response.headers["Access-Control-Allow-Origin"] = "*"
+            response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+            response.headers["Access-Control-Allow-Headers"] = "Content-Type, X-Auth-Token"
+        return response
+
+app.add_middleware(NullOriginMiddleware)
 
 # ── UDF: /config ──────────────────────────────────────────────────────────────
 @app.get("/config")
@@ -241,6 +258,16 @@ def history(
     }
 
 # ── Custom: /update — receives GEX pipe string from the HTML tool ─────────────
+@app.options("/update")
+def update_preflight():
+    """Handle CORS preflight from file:// local HTML tools."""
+    from fastapi.responses import Response
+    r = Response()
+    r.headers["Access-Control-Allow-Origin"] = "*"
+    r.headers["Access-Control-Allow-Methods"] = "POST, OPTIONS"
+    r.headers["Access-Control-Allow-Headers"] = "Content-Type, X-Auth-Token"
+    return r
+
 @app.post("/update")
 async def update(request: Request):
     token = request.headers.get("X-Auth-Token", "")
