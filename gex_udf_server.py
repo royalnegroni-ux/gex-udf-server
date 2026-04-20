@@ -292,13 +292,45 @@ async def update(request: Request):
         "slots":      slots,
         "updated_at": int(time.time()),
         "pipe_len":   len(pipe_string.split("|")),
+        # Bar strings stored directly — served via /bars endpoint
+        "bars_0dte":   body.get("bars_0dte", ""),
+        "bars_weekly": body.get("bars_weekly", ""),
+        "bars_full":   body.get("bars_full", ""),
+        "tot_0dte":    body.get("tot_0dte", ""),
+        "tot_weekly":  body.get("tot_weekly", ""),
+        "tot_full":    body.get("tot_full", ""),
+        "pipe_string": pipe_string,
     }
 
     return {
-        "status":     "ok",
-        "instrument": instrument,
+        "status":       "ok",
+        "instrument":   instrument,
         "slots_parsed": len(slots),
-        "updated_at": _state[instrument]["updated_at"],
+        "updated_at":   _state[instrument]["updated_at"],
+        "bars_stored":  {k: len(body.get(k,"")) for k in ["bars_0dte","bars_weekly","bars_full","tot_0dte","tot_weekly","tot_full"]},
+    }
+
+# ── Custom: /bars — returns all bar strings for an instrument ─────────────────
+# Called by the TradingView bookmarklet to fill indicator text area inputs
+@app.get("/bars")
+def bars(instrument: str = Query("SPX")):
+    inst = instrument.upper()
+    data = _state.get(inst, {})
+    if not data:
+        raise HTTPException(status_code=404, detail=f"No data for {inst}. Push from GEX tool first.")
+    age = int(time.time()) - data.get("updated_at", 0)
+    return {
+        "status":      "ok",
+        "instrument":  inst,
+        "age_seconds": age,
+        "updated_at":  data.get("updated_at"),
+        "pipe_string": data.get("pipe_string", ""),
+        "bars_0dte":   data.get("bars_0dte", ""),
+        "bars_weekly": data.get("bars_weekly", ""),
+        "bars_full":   data.get("bars_full", ""),
+        "tot_0dte":    data.get("tot_0dte", ""),
+        "tot_weekly":  data.get("tot_weekly", ""),
+        "tot_full":    data.get("tot_full", ""),
     }
 
 # ── Custom: /status — health check & last update time ────────────────────────
