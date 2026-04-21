@@ -275,9 +275,12 @@ def update_preflight():
     return r
 
 @app.post("/update")
-async def update(request: Request):
-    token = request.headers.get("X-Auth-Token", "")
-    if token != AUTH_TOKEN:
+async def update(request: Request, token: str = Query("")):
+    # Accept token from query param (avoids CORS preflight from file:// HTML tools)
+    # or from X-Auth-Token header for server-to-server calls
+    header_token = request.headers.get("X-Auth-Token", "")
+    provided = token or header_token
+    if provided != AUTH_TOKEN:
         raise HTTPException(status_code=401, detail="Invalid auth token")
 
     body = await request.json()
